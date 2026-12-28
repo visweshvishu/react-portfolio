@@ -14,7 +14,8 @@ const colors=['#fa7549','#4356ea','#087763','#864db9','#156baa','#b44560','#1377
 const type=i=>i<4?'Personal':'Professional'
 const tags=i=>'<div class="tags">'+projects[i][2].split(' · ').map(t=>'<span>'+t+'</span>').join('')+'</div>'
 function render(filter){
- $('#grid').innerHTML=projects.map(([name,summary],i)=>{
+ $('#grid').innerHTML=[1,2,3,0,4,5,6,7].map(i=>{
+ const [name,summary]=projects[i]
  if(filter!=='All' && filter!==type(i))return ''
  return '<button class="project" data-project="'+i+'"><span class="art" style="--color:'+colors[i]+'"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><b>'+name+'</b></span><small>'+type(i)+'</small><i>↗</i><strong>'+summary+'</strong></button>'
  }).join('')
@@ -45,7 +46,7 @@ document.addEventListener('click',e=>{
  dialog.showModal()
  dialog.scrollTop=0
  }
- if(e.target===dialog && !dialog.matches(':hover'))dialog.close()
+ if(e.target===dialog){ const r=dialog.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close() }
  if(e.target.closest('nav a'))toggleMenu(false)
 })
 function toggleMenu(open){
