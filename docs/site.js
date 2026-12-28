@@ -6,14 +6,14 @@ const projects=[
  ['Pre-Adjudication Cloud Services','Validation for a healthcare cloud migration.','AWS · PostgreSQL · Splunk · Playwright','I supported the migration of legacy services to AWS. I used Playwright for API and UI checks, then checked logs and database records to validate the results.']
 ]
 const icons=['M2 12l8-3V4a2 2 0 0 1 4 0v5l8 3v3l-8-2v5l3 2v2l-5-1-5 1v-2l3-2v-5l-8 2z','M8 21a5 5 0 0 1-5-5c0-3 3-5 6-8s5-6 8-6a5 5 0 0 1 5 5c0 3-3 5-6 8s-5 6-8 6ZM8 9l7 7','M1 12h5l3-8 5 16 3-8h6','M6 19a5 5 0 1 1 0-10 7 7 0 0 1 14 2 4 4 0 0 1-1 8Z']
-const colors=['#156baa','#b44560','#137782','#49589d']
+const colors=['#95c7ff','#ffaaa7','#87e6cd','#c1a5ff']
 const tags=i=>'<div class="tags">'+projects[i][2].split(' · ').map(t=>'<span>'+t+'</span>').join('')+'</div>'
 function render(filter){
  $('#utsav').hidden=filter==='Professional'
  if($('#utsav').hidden)$('video').pause()
  $('#grid').hidden=filter==='Personal'
  $('#grid').innerHTML=projects.map(([name,summary],i)=>{
- return '<button class="project" data-project="'+i+'"><span class="art" style="--color:'+colors[i]+'"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><b>'+name+'</b></span><small>Professional</small><i>↗</i><strong>'+summary+'</strong></button>'
+ return '<button class="project" data-project="'+i+'"><small>0'+(i+2)+'</small><span class="art" style="--color:'+colors[i]+'"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg></span><span><strong>'+name+'</strong><span class="summary">'+summary+'</span></span><i>↗</i></button>'
  }).join('')
 }
 render('All')
@@ -28,7 +28,12 @@ document.addEventListener('click',e=>{
  if(project){
  const i=Number(project.dataset.project)
  $('article').innerHTML='<small>Professional project</small><h2 id="title">'+projects[i][0]+'</h2>'+tags(i)+'<p>'+projects[i][3]+'</p>'
- dialog.showModal()
+ if(!dialog.open)dialog.showModal()
+ const next=document.createElement('button')
+ next.className='pill'
+ next.textContent='Next project →'
+ next.onclick=()=>{document.querySelectorAll('.project')[(i+1)%projects.length].click();$('article button').focus()}
+ $('article').append(next)
  dialog.scrollTop=0
  }
  if(e.target===dialog){ const r=dialog.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close() }
@@ -59,12 +64,6 @@ $('#copy').onclick=async()=>{
  setTimeout(()=>$('#copy').textContent='Copy email',2200)
 }
 
-// Keep the wave behind the content, with no per-frame JavaScript.
-for(let i=0;i<36;i++){
- const path=document.createElementNS('http://www.w3.org/2000/svg','path')
- path.setAttribute('d','M-10 '+(100+i*5)+' C420 '+(470-i*7)+' 635 '+(-90+i*10)+' 990 '+(160+i*3)+' S1320 '+(100-i*4)+' 1460 '+(70+i*3))
- $('#waves g').append(path)
-}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 let paused=false
 try{paused=localStorage.motion==='off'}catch{}
@@ -112,3 +111,63 @@ const reveal=new IntersectionObserver(entries=>{
  }
 })
 document.querySelectorAll('.split,footer,.heading').forEach(el=>reveal.observe(el))
+
+const clock=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'})
+function updateTime(){$('time').textContent=clock.format(new Date())+' IST'}
+updateTime()
+setInterval(updateTime,15000)
+
+const video=$('video')
+const chapters=[...document.querySelectorAll('[data-time]')]
+chapters.forEach(button=>button.onclick=()=>{
+ video.currentTime=Number(button.dataset.time)
+ video.play().catch(()=>video.focus())
+})
+video.ontimeupdate=()=>{
+ const current=chapters.filter(button=>Number(button.dataset.time)<=video.currentTime).pop()
+ for(const button of chapters)button.setAttribute('aria-pressed',button===current)
+}
+
+// Draw a deterministic mountain lake. All movement lives in CSS.
+function landscape(){
+ let seed=318
+ const random=()=> (seed=seed*16807%2147483647)/2147483647
+ let stars=''
+ for(let i=0;i<135;i++){
+ const size=random()*2+.6
+ stars+='<b style="left:'+random()*100+'%;top:'+random()*80+'%;width:'+size+'px;height:'+size+'px;animation-delay:-'+random()*6+'s"></b>'
+ }
+ $('.stars').innerHTML=stars
+ let scene='<svg viewBox="0 0 1600 380" preserveAspectRatio="none"><defs><linearGradient id="lake" x2="0" y2="1"><stop stop-color="#ffbc9f"/><stop offset=".35" stop-color="#975689"/><stop offset="1" stop-color="#181633"/></linearGradient></defs>'
+ const colors=['#eb918e','#b36588','#814b82','#533975','#362957','#211b42','#111126']
+ for(let layer=0;layer<7;layer++){
+ const ridge=[0,0]
+ for(let i=0;i<8;i++){
+ const distance=1<<i
+ for(let j=distance-1;j>=0;j--)ridge.splice(j+1,0,(ridge[j]+ridge[j+1])/2+(random()-.5)*104/Math.pow(1.63,i))
+ }
+ let points='',trees=''
+ ridge.forEach((noise,index)=>{
+ const x=index*6.25
+ const edge=Math.abs(x-800)/800
+ const y=245+layer*13-185*edge+noise+Math.sin(x/71+layer*3)*edge*28
+ points+=x+','+y+' '
+ if(layer>3){
+ for(let k=0;k<3;k++){
+ const tx=x+random()*6,h=(5+random()*random()*46)*edge*edge*(layer-3)/3
+ trees+='M'+tx+' '+(y-h)+'l'+h*.2+' '+(h+6)+'h-'+h*.4+'Z'
+ }
+ }
+ })
+ scene+='<g fill="'+colors[layer]+'"><polygon points="0,390 '+points+'1600,390"/><path d="'+trees+'"/></g>'
+ if(layer===2){
+ scene+='<rect y="260" width="1600" height="120" fill="url(#lake)"/>'
+ for(let i=0;i<360;i++){
+ const x=random()*560+520,y=261+random()*110
+ scene+='<rect x="'+x+'" y="'+y+'" width="'+random()*53+'" height="1.6" fill="'+(Math.abs(x-795)<random()*95?'#ffe2a6':'#412550')+'" opacity=".4"/>'
+ }
+ }
+ }
+ $('#land').innerHTML=scene+'</svg>'
+}
+landscape()
