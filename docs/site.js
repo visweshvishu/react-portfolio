@@ -171,3 +171,60 @@ function landscape(){
  $('#land').innerHTML=scene+'</svg>'
 }
 landscape()
+
+// The sample ledger lives only in this walkthrough.
+const tour=$('#tour')
+const stages=[
+ ['Setup','Bring the team together','The organiser sets up a festival, invites the team and chooses who can manage each part. Volunteers see the activities they’re responsible for.',[['Festival','Ganesh Chaturthi'],['Organiser','Schedule & accounts'],['Volunteer','Event registration']]],
+ ['Events','Plan the festival day','The organiser publishes the programme. Volunteers register participants against each event, keeping the guest list with the schedule.',[['08:00','Community Aarti'],['10:30','Rangoli Workshop'],['12:30','Prasadam Seva']]],
+ ['Offerings','Track what arrives','The team records offerings as they come in. A promise of supplies stays pending until someone confirms delivery. On a paired Android device, the team can work offline and reopen the app online to sync changes.',[['Flowers','Received'],['Prasadam supplies','Pending'],['Festival donation','Received']]],
+ ['Ledger','See the balance change','Organisers enter income and expenses. Utsav Hub calculates the balance using completed entries only. Try marking the pending lighting bill as paid.'],
+ ['Report','Close the books','The organiser reviews pending entries, filters the ledger by date and exports the festival accounts. The report uses the same records, so nobody has to copy figures into another spreadsheet.']
+]
+let stage=0,paid=false
+const money=n=>'₹'+n.toLocaleString('en-IN')
+function updateSample(){
+ const expenses=4250+(paid?750:0)
+ const totals=[['Income',money(12500)],['Expenses',money(expenses)],['Balance',money(12500-expenses)]]
+ const rows=stages[stage][3]||totals
+ $('#sample').innerHTML=rows.map(([label,value])=>'<div class="record"><span>'+label+'</span><b aria-live="polite">'+value+'</b></div>').join('')
+ if(stage===3){
+ const bill=document.createElement('button')
+ bill.id='bill'
+ bill.setAttribute('aria-pressed',paid)
+ bill.textContent=paid?'✓ Lighting bill paid · Undo ₹750':'Mark ₹750 lighting bill as paid'
+ bill.onclick=()=>{paid=!paid;updateSample();$('#bill').focus()}
+ $('#sample').append(bill)
+ }
+ if(stage===4)$('#sample').insertAdjacentHTML('beforeend','<div class="record"><span>Pending bills</span><b>'+(paid?'None':'Lighting · ₹750')+'</b></div><div class="record"><span>Export formats</span><b>Excel & PDF</b></div>')
+}
+function showStage(index){
+ stage=index
+ $('#stepTitle').textContent=stages[index][1]
+ $('#storyText').textContent=stages[index][2]
+ $('#position').textContent=(index+1)+' / '+stages.length
+ $('#back').disabled=!index
+ $('#forward').textContent=index===stages.length-1?'Finish ✓':'Next →'
+ for(const [i,button] of [...$('#steps').children].entries())button.setAttribute('aria-pressed',i===index)
+ updateSample()
+ tour.scrollTop=0
+}
+stages.forEach(([name],i)=>{
+ const button=document.createElement('button')
+ button.textContent=name
+ button.onclick=()=>showStage(i)
+ $('#steps').append(button)
+})
+$('#story').onclick=()=>{
+ video.pause()
+ paid=false
+ showStage(0)
+ tour.showModal()
+}
+$('#back').onclick=()=>showStage(stage-1)
+$('#forward').onclick=()=>stage===stages.length-1?tour.close():showStage(stage+1)
+tour.onclick=e=>{
+ if(e.target!==tour)return
+ const r=tour.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)tour.close()
+}

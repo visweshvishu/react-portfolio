@@ -123,3 +123,27 @@ h1 em{letter-spacing:-.055em}
 body:not(.dark) .stars{opacity:.38}
 body:not(.dark) .location{color:#813516}
 @media(max-width:760px){.stars{mask-image:radial-gradient(ellipse 65% 40% at 50% 38%,transparent 45%,#000 100%)}}
+
+.tour-actions{margin-top:26px;font-size:14px;gap:18px}
+#utsav #story{margin:0;min-height:46px}
+#tour{width:min(94%,650px);max-height:92dvh}
+#tour small{min-height:39px}
+#steps,.record,.controls{display:flex;justify-content:space-between;align-items:center}
+#steps{margin:20px 0 26px;gap:4px;clear:both}
+#steps button{flex:1;padding:10px 0;border-bottom:3px solid var(--line);color:var(--muted);font-size:14px}
+#steps button[aria-pressed=true],#steps button:hover{border-color:var(--accent);color:var(--accent)}
+#tour p{font-size:16px;margin:12px 0 18px}
+#sample{background:var(--panel);border-radius:18px;padding:8px 20px}
+.record{gap:12px;padding:11px 0;font-size:15px}
+.record b{text-align:right}
+.record+.record{border-top:1px solid var(--line)}
+#bill{width:100%;padding:12px 6px;border-radius:12px;background:var(--accent);color:var(--bg);font-size:14px;margin:5px 0 10px}
+.controls{margin-top:24px}
+.controls button:disabled{opacity:.4;cursor:default;color:var(--muted)}
+#position{font:14px monospace;color:var(--muted)}
+@media(max-width:560px){
+#tour{padding:16px}#tour small{font-size:10px;letter-spacing:1px}
+#steps{margin:10px 0 16px}#steps button{font-size:clamp(10px,2.9vw,13px)}
+#tour h2{font-size:27px;margin:12px 0}#tour p,.record{font-size:14px}
+#sample{padding:6px 12px}.controls{font-size:14px}.controls .pill{padding:10px 14px}
+}
