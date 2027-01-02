@@ -129,7 +129,7 @@ body:not(.dark) .location{color:#813516}
 #tour{width:min(95%,1180px);max-height:95dvh;padding:clamp(16px,3vw,34px);overflow-x:hidden}
 #tour small{min-height:40px}
 #steps,.controls{display:flex;justify-content:space-between;align-items:center}
-#steps{gap:5px;clear:both;margin:12px 0 22px}
+#steps{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;clear:both;margin:12px 0 22px}
 #steps button{flex:1;padding:11px 0;border-bottom:3px solid var(--line);color:var(--muted);font-size:14px}
 #steps button[aria-pressed=true],#steps button:hover{border-color:var(--accent);color:var(--accent)}
 .feature{display:grid;grid-template-columns:1fr 2.65fr;align-items:center;gap:3%;min-height:32vh}
@@ -153,10 +153,10 @@ body:not(.dark) .location{color:#813516}
 .showcase span{font-size:12px;padding-inline:3px}
 .feature{display:flex;flex-direction:column;gap:16px;align-items:stretch}
 #tour small{font-size:10px;letter-spacing:1px}
-#steps{margin:8px 0 18px;gap:3px}
-#steps button{font-size:clamp(10px,2.9vw,14px)}
+#steps{grid-template-columns:repeat(4,1fr);margin:6px 0 14px;gap:3px}
+#steps button{padding:9px 0;font-size:clamp(11px,3.1vw,14px)}
 #tour h2{font-size:27px}
 #tour p{font-size:14px;margin-top:9px}
-#screen img{max-height:none;min-height:0}#zoom img{width:960px}
+#screen img{max-height:42dvh;min-height:0}#screen span{position:static;justify-self:end;margin-top:4px;font-size:12px;padding:4px 12px}#zoom img{width:960px}
 .controls{font-size:14px}.controls .pill{padding:10px 14px}
 }

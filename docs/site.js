@@ -162,10 +162,14 @@ landscape()
 
 const tour=$('#tour'), screenButton=$('#screen'), zoom=$('#zoom')
 const features=[
+ ['Home','home','Start at the festival home','The first event date and shortcuts to events and offerings greet visitors. Organisers can also jump straight to people, contributions and management.'],
  ['Offerings','offerings','Track every contribution','The committee can see what arrived and what’s still promised. In this ledger, two of the six offerings are pending.'],
  ['Add offering','offerings-detail','Record a new offering','When a donor promises rice for the festival meal, a volunteer can log the quantity, value and donor, then mark it received on delivery.'],
  ['Events','events','Plan the festival together','Organisers can compare dates, venues and registrations at a glance. The clay workshop has just four places left.'],
- ['Details','events-detail','Where to meet','Open Ganesh Sthapana to check the date and venue for the opening puja, then share the details with other volunteers.']
+ ['Details','events-detail','Where to meet','Open Ganesh Sthapana to check the date and venue for the opening puja, then share the details with other volunteers.'],
+ ['Expenses','expenses','Check festival spending','The committee has spent ₹18,500 on the stage, food and flowers. The ₹2,600 lighting bill stays out of the total until someone marks it paid.'],
+ ['Reports','reports','Share the accounts','Filter the ledger by date, category or payment status. Export the matching entries to Excel for review or PDF for the committee.'],
+ ['Team','team','Find the right person','Who’s handling registrations? Search by name or filter by role to find volunteers and see each person’s responsibilities.']
 ]
 let stage=0,requestId=0
 const panels=features.map(([name,file],i)=>{
@@ -190,7 +194,7 @@ async function showFeature(index){
  const [,,title,caption]=features[index]
  $('#stepTitle').textContent=title
  $('#storyText').textContent=caption
- $('#position').textContent='0'+(index+1)+' / 04'
+ $('#position').textContent=String(index+1).padStart(2,'0')+' / '+String(features.length).padStart(2,'0')
  $('#back').disabled=!index
  $('#forward').textContent=index===features.length-1?'Finish ✓':'Next →'
  Array.from($('#steps').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
@@ -209,7 +213,7 @@ function explore(i){
  tour.showModal()
 }
 $('#story').onclick=()=>explore(0)
-$('.showcase').onclick=()=>explore(2)
+$('.showcase').onclick=()=>explore(0)
 $('#back').onclick=()=>showFeature(stage-1)
 $('#forward').onclick=()=>stage===features.length-1?tour.close():showFeature(stage+1)
 tour.onkeydown=e=>{
