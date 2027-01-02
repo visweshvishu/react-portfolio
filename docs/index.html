@@ -6,8 +6,8 @@
 <title>Viswesh Sure — Java Full Stack Developer</title>
 <meta name="description" content="Venkata Naga Viswesh Sure, a Java full stack developer in Bengaluru. Explore Utsav Hub and my work in healthcare and travel.">
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=6">
-<script defer src="site.js?v=6"></script>
+<link rel="stylesheet" href="style.css?v=7">
+<script defer src="site.js?v=7"></script>
 </head>
 <body id="top" class="dark">
 <header><div id="progress"></div><div class="wrap bar">
@@ -38,9 +38,11 @@
 <div><small>01 &nbsp; / &nbsp; Personal project</small><h3>Utsav Hub</h3>
 <p>I built Utsav Hub to replace handwritten ledger books with one shared festival workspace. Organisers can plan events, coordinate volunteers and record donations and expenses. The app automatically updates the balance and turns those records into reports.</p>
 <div class="tags"><span>React</span><span>Spring Boot</span><span>SQLite</span></div>
-<div class="row tour-actions"><button class="pill blue" id="story" aria-haspopup="dialog">See how it works <i>→</i></button>
+<div class="row tour-actions"><button class="pill blue" id="story" aria-haspopup="dialog">Explore UtsavHub <i>→</i></button>
 <a href="https://github.com/visweshvishu/Festival">GitHub (private) ↗</a></div></div>
-<div class="film"><video controls playsinline preload="none" poster="utsav.jpg" src="utsav.mp4" aria-label="Utsav Hub silent demo showing the festival schedule, offerings, finances and community team"><a href="utsav.mp4">Open demo video</a></video><small>20 sec demo · Sample data</small><div class="chapters"><button data-time="0">Home</button><button data-time="3.6">Events</button><button data-time="7.5">Offerings</button><button data-time="11.4">Finance</button><button data-time="15.3">Team</button></div></div>
+<button class="showcase" aria-haspopup="dialog" aria-label="Explore UtsavHub from the events screen">
+<img src="utsav/events.png" alt="Festival schedule with event cards and registration counts" loading="lazy">
+<span>Events &amp; offerings <b>4 screens ↗</b></span></button>
 </div>
 <div id="grid"></div>
 </section>
@@ -57,10 +59,13 @@
 <dialog aria-labelledby="title"><form method="dialog"><button aria-label="Close">×</button></form><article></article></dialog>
 <dialog id="tour" aria-labelledby="stepTitle">
 <form method="dialog"><button aria-label="Close walkthrough">×</button></form>
-<small>Utsav Hub · Sample festival</small>
-<div id="steps" role="group" aria-label="Festival stages"></div>
-<div aria-live="polite"><h2 id="stepTitle"></h2><p id="storyText"></p></div>
-<div id="sample"></div>
+<small>Utsav Hub · Sample data</small>
+<div id="steps" role="group" aria-label="Choose a feature"></div>
+<div class="feature">
+<div aria-live="polite" aria-atomic="true"><h2 id="stepTitle"></h2><p id="storyText"></p></div>
+<button id="screen" aria-label="Enlarge screenshot" aria-haspopup="dialog"><span>Zoom ↗</span></button>
+</div>
 <div class="row controls"><button id="back">← Back</button><span id="position"></span><button id="forward" class="pill">Next →</button></div>
 </dialog>
+<dialog id="zoom" aria-label="Full size screenshot"><form method="dialog"><button aria-label="Close full size screenshot">×</button></form><div tabindex="0"><img alt=""></div></dialog>
 </body></html>

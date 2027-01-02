@@ -10,7 +10,6 @@ const colors=['#95c7ff','#ffaaa7','#87e6cd','#c1a5ff']
 const tags=i=>'<div class="tags">'+projects[i][2].split(' · ').map(t=>'<span>'+t+'</span>').join('')+'</div>'
 function render(filter){
  $('#utsav').hidden=filter==='Professional'
- if($('#utsav').hidden)$('video').pause()
  $('#grid').hidden=filter==='Personal'
  $('#grid').innerHTML=projects.map(([name,summary],i)=>{
  return '<button class="project" data-project="'+i+'"><small>0'+(i+2)+'</small><span class="art" style="--color:'+colors[i]+'"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg></span><span><strong>'+name+'</strong><span class="summary">'+summary+'</span></span><i>↗</i></button>'
@@ -117,17 +116,6 @@ function updateTime(){$('time').textContent=clock.format(new Date())+' IST'}
 updateTime()
 setInterval(updateTime,15000)
 
-const video=$('video')
-const chapters=[...document.querySelectorAll('[data-time]')]
-chapters.forEach(button=>button.onclick=()=>{
- video.currentTime=Number(button.dataset.time)
- video.play().catch(()=>video.focus())
-})
-video.ontimeupdate=()=>{
- const current=chapters.filter(button=>Number(button.dataset.time)<=video.currentTime).pop()
- for(const button of chapters)button.setAttribute('aria-pressed',button===current)
-}
-
 // Draw a deterministic mountain lake. All movement lives in CSS.
 function landscape(){
  let seed=318
@@ -172,59 +160,85 @@ function landscape(){
 }
 landscape()
 
-// The sample ledger lives only in this walkthrough.
-const tour=$('#tour')
-const stages=[
- ['Setup','Bring the team together','The organiser sets up a festival, invites the team and chooses who can manage each part. Volunteers see the activities they’re responsible for.',[['Festival','Ganesh Chaturthi'],['Organiser','Schedule & accounts'],['Volunteer','Event registration']]],
- ['Events','Plan the festival day','The organiser publishes the programme. Volunteers register participants against each event, keeping the guest list with the schedule.',[['08:00','Community Aarti'],['10:30','Rangoli Workshop'],['12:30','Prasadam Seva']]],
- ['Offerings','Track what arrives','The team records offerings as they come in. A promise of supplies stays pending until someone confirms delivery. On a paired Android device, the team can work offline and reopen the app online to sync changes.',[['Flowers','Received'],['Prasadam supplies','Pending'],['Festival donation','Received']]],
- ['Ledger','See the balance change','Organisers enter income and expenses. Utsav Hub calculates the balance using completed entries only. Try marking the pending lighting bill as paid.'],
- ['Report','Close the books','The organiser reviews pending entries, filters the ledger by date and exports the festival accounts. The report uses the same records, so nobody has to copy figures into another spreadsheet.']
+const tour=$('#tour'), screenButton=$('#screen'), zoom=$('#zoom')
+const features=[
+ ['Offerings','offerings','Track every contribution','The committee can see what arrived and what’s still promised. In this ledger, two of the six offerings are pending.'],
+ ['Add offering','offerings-detail','Record a new offering','When a donor promises rice for the festival meal, a volunteer can log the quantity, value and donor, then mark it received on delivery.'],
+ ['Events','events','Plan the festival together','Organisers can compare dates, venues and registrations at a glance. The clay workshop has just four places left.'],
+ ['Details','events-detail','Where to meet','Open Ganesh Sthapana to check the date and venue for the opening puja, then share the details with other volunteers.']
 ]
-let stage=0,paid=false
-const money=n=>'₹'+n.toLocaleString('en-IN')
-function updateSample(){
- const expenses=4250+(paid?750:0)
- const totals=[['Income',money(12500)],['Expenses',money(expenses)],['Balance',money(12500-expenses)]]
- const rows=stages[stage][3]||totals
- $('#sample').innerHTML=rows.map(([label,value])=>'<div class="record"><span>'+label+'</span><b aria-live="polite">'+value+'</b></div>').join('')
- if(stage===3){
- const bill=document.createElement('button')
- bill.id='bill'
- bill.setAttribute('aria-pressed',paid)
- bill.textContent=paid?'✓ Lighting bill paid · Undo ₹750':'Mark ₹750 lighting bill as paid'
- bill.onclick=()=>{paid=!paid;updateSample();$('#bill').focus()}
- $('#sample').append(bill)
- }
- if(stage===4)$('#sample').insertAdjacentHTML('beforeend','<div class="record"><span>Pending bills</span><b>'+(paid?'None':'Lighting · ₹750')+'</b></div><div class="record"><span>Export formats</span><b>Excel & PDF</b></div>')
-}
-function showStage(index){
- stage=index
- $('#stepTitle').textContent=stages[index][1]
- $('#storyText').textContent=stages[index][2]
- $('#position').textContent=(index+1)+' / '+stages.length
- $('#back').disabled=!index
- $('#forward').textContent=index===stages.length-1?'Finish ✓':'Next →'
- for(const [i,button] of [...$('#steps').children].entries())button.setAttribute('aria-pressed',i===index)
- updateSample()
- tour.scrollTop=0
-}
-stages.forEach(([name],i)=>{
+let stage=0,requestId=0
+const panels=features.map(([name,file],i)=>{
  const button=document.createElement('button')
  button.textContent=name
- button.onclick=()=>showStage(i)
+ button.onclick=()=>showFeature(i)
  $('#steps').append(button)
+ const image=new Image()
+ image.alt='Utsav Hub '+name+' screen'
+ image.dataset.file='utsav/'+file+'.png'
+ return image
 })
-$('#story').onclick=()=>{
- video.pause()
- paid=false
- showStage(0)
+async function showFeature(index){
+ if(index<0||index>=features.length)return
+ const id=++requestId
+ const image=panels[index]
+ if(!image.src)image.src=image.dataset.file
+ await image.decode().catch(()=>{})
+ if(id!==requestId)return
+ tour.style.setProperty('--slide',index<stage?'-28px':'28px')
+ stage=index
+ const [,,title,caption]=features[index]
+ $('#stepTitle').textContent=title
+ $('#storyText').textContent=caption
+ $('#position').textContent='0'+(index+1)+' / 04'
+ $('#back').disabled=!index
+ $('#forward').textContent=index===features.length-1?'Finish ✓':'Next →'
+ Array.from($('#steps').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+ screenButton.querySelector('img')?.remove()
+ screenButton.prepend(image)
+ const feature=$('.feature')
+ feature.classList.remove('enter')
+ void feature.offsetWidth
+ feature.classList.add('enter')
+ tour.scrollTop=0
+ const next=panels[index+1]
+ if(next&&!next.src)next.src=next.dataset.file
+}
+function explore(i){
+ showFeature(i)
  tour.showModal()
 }
-$('#back').onclick=()=>showStage(stage-1)
-$('#forward').onclick=()=>stage===stages.length-1?tour.close():showStage(stage+1)
-tour.onclick=e=>{
- if(e.target!==tour)return
- const r=tour.getBoundingClientRect()
- if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)tour.close()
+$('#story').onclick=()=>explore(0)
+$('.showcase').onclick=()=>explore(2)
+$('#back').onclick=()=>showFeature(stage-1)
+$('#forward').onclick=()=>stage===features.length-1?tour.close():showFeature(stage+1)
+tour.onkeydown=e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault()
+  showFeature(stage+(e.key==='ArrowRight'?1:-1))
+ }
+}
+let start
+screenButton.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null}
+screenButton.ontouchend=e=>{
+ if(!start)return
+ const end=e.changedTouches[0],dx=end.clientX-start.clientX
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(end.clientY-start.clientY)){
+  e.preventDefault()
+  showFeature(stage+(dx<0?1:-1))
+ }
+ start=null
+}
+screenButton.onclick=()=>{
+ const img=$('#zoom img')
+ img.src=panels[stage].src
+ img.alt=panels[stage].alt
+ zoom.showModal()
+ const area=$('#zoom div')
+ area.scrollTo((area.scrollWidth-area.clientWidth)/2,0)
+}
+for(const box of [tour,zoom])box.onclick=e=>{
+ if(e.target!==box)return
+ const r=box.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)box.close()
 }
